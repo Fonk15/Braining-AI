@@ -154,10 +154,10 @@ private fun BrainingApp(activity: MainActivity) {
                     Spacer(Modifier.height(22.dp))
                     Text("Недавние чаты", color = TextMuted, fontSize = 12.sp, modifier = Modifier.padding(horizontal = 18.dp))
                     Spacer(Modifier.height(10.dp))
-                    if (messages.isNotEmpty()) Text("Текущий диалог", color = TextMain, modifier = Modifier.fillMaxWidth().clickable { drawerOpen = false }.padding(horizontal = 18.dp, vertical = 12.dp))
+                    if (messages.isNotEmpty()) Text("Текущий диалог", color = TextMain, modifier = Modifier.fillMaxWidth().clickable { scope.launch { drawerState.close() } }.padding(horizontal = 18.dp, vertical = 12.dp))
                     Spacer(Modifier.weight(1f))
                     NavigationDrawerItem(
-                        label = { Text("Настройки") }, selected = false, onClick = { settingsOpen = true; drawerOpen = false },
+                        label = { Text("Настройки") }, selected = false, onClick = { settingsOpen = true; scope.launch { drawerState.close() } },
                         icon = { Icon(Icons.Default.Settings, null) },
                         colors = NavigationDrawerItemDefaults.colors(unselectedContainerColor = Color.Transparent, unselectedTextColor = TextMain, unselectedIconColor = TextMain)
                     )
