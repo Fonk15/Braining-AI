@@ -116,7 +116,7 @@ private fun BrainingApp(activity: MainActivity) {
     var selectedModel by remember { mutableStateOf(aiModels[0]) }
     var prompt by remember { mutableStateOf("") }
     var modelMenu by remember { mutableStateOf(false) }
-    var drawerOpen by remember { mutableStateOf(false) }
+    val drawerState = rememberDrawerState(DrawerValue.Closed)
     var settingsOpen by remember { mutableStateOf(false) }
     var update by remember { mutableStateOf<AppUpdate?>(null) }
     var checking by remember { mutableStateOf(false) }
@@ -134,20 +134,20 @@ private fun BrainingApp(activity: MainActivity) {
 
     MaterialTheme(colorScheme = darkColorScheme(primary = Accent, background = Bg, surface = SurfaceDark, onBackground = TextMain, onSurface = TextMain)) {
         ModalNavigationDrawer(
-            drawerState = rememberDrawerState(if (drawerOpen) DrawerValue.Open else DrawerValue.Closed),
+            drawerState = drawerState,
             drawerContent = {
                 ModalDrawerSheet(drawerContainerColor = Sidebar, modifier = Modifier.width(300.dp)) {
                     Spacer(Modifier.height(20.dp))
                     Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp), verticalAlignment = Alignment.CenterVertically) {
                         Text("Braining AI", color = TextMain, fontWeight = FontWeight.Bold, fontSize = 21.sp)
                         Spacer(Modifier.weight(1f))
-                        IconButton(onClick = { drawerOpen = false }) { Text("×", color = TextMuted, fontSize = 25.sp) }
+                        IconButton(onClick = { scope.launch { drawerState.close() } }) { Text("×", color = TextMuted, fontSize = 25.sp) }
                     }
                     Spacer(Modifier.height(14.dp))
                     NavigationDrawerItem(
                         label = { Text("Новый чат") },
                         selected = false,
-                        onClick = { messages.clear(); drawerOpen = false },
+                        onClick = { messages.clear(); scope.launch { drawerState.close() } },
                         icon = { Icon(Icons.Default.Add, null) },
                         colors = NavigationDrawerItemDefaults.colors(unselectedContainerColor = Color.Transparent, unselectedTextColor = TextMain, unselectedIconColor = TextMain)
                     )
@@ -164,7 +164,7 @@ private fun BrainingApp(activity: MainActivity) {
                     Spacer(Modifier.height(14.dp))
                 }
             },
-            gesturesEnabled = drawerOpen
+            gesturesEnabled = true
         ) {
             Scaffold(
                 containerColor = Bg,
@@ -189,7 +189,7 @@ private fun BrainingApp(activity: MainActivity) {
                                 }
                             }
                         },
-                        navigationIcon = { IconButton(onClick = { drawerOpen = true }) { Icon(Icons.Default.Menu, "Меню", tint = TextMain) } },
+                        navigationIcon = { IconButton(onClick = { scope.launch { drawerState.open() } }) { Icon(Icons.Default.Menu, "Меню", tint = TextMain) } },
                         actions = { IconButton(onClick = { settingsOpen = true }) { Icon(Icons.Default.Settings, "Настройки", tint = TextMain) } },
                         colors = TopAppBarDefaults.topAppBarColors(containerColor = Bg)
                     )
